@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}HR Dashboard | HireXtract{% endblock %}
+
+{% block header_action %}
+<a href="{% url 'add_job' %}" class="btn btn-success">+ Add Job</a>
+{% endblock %}
+
+{% block content %}
+
+{% if job_data %}
+    {% for item in job_data %}
+        <div class="card">
+            <h2>{{ item.job.title }}</h2>
+
+            <p class="muted">
+                Company: {{ item.job.company }} • Applications: {{ item.applications }}
+            </p>
+
+            {% if item.job.is_open %}
+                <a href="{% url 'analyze_job' item.job.id %}" class="btn btn-primary">
+                    Analyze Applications
+                </a>
+
+                <a href="{% url 'close_job' item.job.id %}"
+                   class="btn btn-danger"
+                   onclick="return confirm('Close this job?')">
+                    Close Job
+                </a>
+            {% else %}
+                <p class="muted" style="color:#dc3545;font-weight:600;">
+                    Job Closed
+                </p>
+            {% endif %}
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <p class="muted">No jobs found.</p>
+    </div>
+{% endif %}
+
+{% endblock %}

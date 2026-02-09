@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}AI Screening | {{ job.title }}{% endblock %}
+
+{% block content %}
+
+<div class="card">
+    <h2>{{ job.title }}</h2>
+    <p class="muted"><strong>Company:</strong> {{ job.company }}</p>
+
+    <details style="margin-top:10px;">
+        <summary style="cursor:pointer;font-weight:600;color:#1f3c88;">
+            View Job Description
+        </summary>
+        <p class="muted" style="margin-top:10px;line-height:1.6;">
+            {{ job.description }}
+        </p>
+    </details>
+
+    <form method="post" style="margin-top:20px;">
+        {% csrf_token %}
+        <button name="action" value="run_ai" class="btn btn-success">
+            Run AI Analysis
+        </button>
+    </form>
+</div>
+
+<form method="post">
+{% csrf_token %}
+<input type="hidden" name="action" value="bulk_invite">
+
+<button type="submit" class="btn btn-success" style="margin-bottom:15px;">
+    Invite Selected & Reject Others
+</button>
+
+<div class="card" style="padding:0;">
+<table>
+<thead>
+<tr>
+<th>Select</th>
+<th>Rank</th>
+<th>Candidate</th>
+<th>
+    AI Score
+    <span class="info">ℹ
+        <span class="info-text">
+            AI score is computed using semantic similarity between the resume and job description,
+            along with skill matching, project relevance, and keyword overlap.
+        </span>
+    </span>
+</th>
+<th>AI Insights</th>
+<th>Resume</th>
+<th>Links</th>
+</tr>
+</thead>
+
+<tbody>
+{% for app in applications %}
+<tr>
+<td><input type="checkbox" name="selected_applications" value="{{ app.id }}"></td>
+<td>{{ app.ai_score.rank|default:"-" }}</td>
+<td><strong>{{ app.candidate.name }}</strong></td>
+
+<td>
+{% if app.ai_score %}
+    {% if app.ai_score.score >= 70 %}
+        <span style="color:#28a745;font-weight:700;">{{ app.ai_score.score }}% – Strong</span>
+    {% elif app.ai_score.score >= 40 %}
+        <span style="color:#ffc107;font-weight:700;">{{ app.ai_score.score }}% – Moderate</span>
+    {% else %}
+        <span style="color:#dc3545;font-weight:700;">{{ app.ai_score.score }}% – Weak</span>
+    {% endif %}
+{% else %}
+    <span class="muted">Not analyzed</span>
+{% endif %}
+</td>
+
+<td class="muted">
+    {{ app.ai_score.insights|default:"Run AI analysis to generate insights" }}
+</td>
+
+<td>
+    <a href="{{ app.resume.url }}" target="_blank" class="back-link">View</a>
+</td>
+
+<td>
+{% if app.candidate.linkedin_url %}
+    <a href="{{ app.candidate.linkedin_url }}" target="_blank" class="back-link">
+        LinkedIn
+    </a>
+{% else %}
+    <span class="muted">-</span>
+{% endif %}
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</form>
+
+<a href="{% url 'hr_dashboard' %}" class="back-link">
+    ← Back to Dashboard
+</a>
+
+{% endblock %}

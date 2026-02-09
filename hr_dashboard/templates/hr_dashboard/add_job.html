@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Add Job | HireXtract{% endblock %}
+
+{% block content %}
+
+<div class="card" style="max-width:720px;margin:auto;">
+    <h2>Create New Job Opening</h2>
+    <p class="muted">
+        Enter job details below. This will be used for AI resume screening.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <label><strong>Job Title</strong></label>
+        <input type="text" name="title" required
+               style="width:100%;padding:10px;margin:6px 0 14px;">
+
+        <label><strong>Company</strong></label>
+        <input type="text" name="company" required
+               style="width:100%;padding:10px;margin:6px 0 14px;">
+
+        <label><strong>Job Description</strong></label>
+        <textarea name="description" required
+                  style="width:100%;padding:10px;min-height:140px;margin-top:6px;"></textarea>
+
+        <button type="submit" class="btn btn-success" style="margin-top:20px;">
+            Post Job
+        </button>
+    </form>
+
+    <a href="{% url 'hr_dashboard' %}" class="back-link">
+        ← Back to Dashboard
+    </a>
+</div>
+
+{% endblock %}
